@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wedding Quest RPG</title>
+<style>
+body{font-family:Arial,sans-serif;background:#fff5f7;margin:0;padding:15px}
+.card{max-width:700px;margin:auto;background:white;padding:20px;border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+h1,h2{text-align:center}
+#barbg{width:100%;height:28px;background:#ddd;border-radius:20px;overflow:hidden}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#ff8fb1,#ffc3d7);transition:.4s}
+.quest{margin:8px 0;font-size:18px}
+button{padding:10px 16px;border:none;border-radius:10px;cursor:pointer}
+.reset{width:100%;margin-top:15px}
+.reward{background:#fff0f4;padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>💍 Wedding Quest RPG 💍</h1>
+<h2 id="title">⭐ Lv.1 운명의 시작</h2>
+
+<div id="barbg"><div id="bar"></div></div>
+<p style="text-align:center"><b id="expText"></b></p>
+
+<div class="reward">
+<b>🎁 레벨 보상</b><br>
+Lv.2 💐 꽃다발<br>
+Lv.3 📷 웨딩 앨범<br>
+Lv.4 🏠 행복한 신혼<br>
+Lv.5 💍 영원의 반지
+</div>
+
+<h3>📜 퀘스트 (각 +500 EXP)</h3>
+<div id="quests"></div>
+
+<button class="reset" onclick="resetData()">🔄 처음부터 다시 시작</button>
+</div>
+
+<script>
+const questNames=[
+"🤝 상견례",
+"🏰 웨딩홀 계약",
+"📷 스튜디오 촬영",
+"👗 드레스 계약",
+"👕 커플옷 사기",
+"💄 메이크업 예약",
+"💌 청첩장 제작",
+"🤵 정장 구매",
+"📸 커플사진 찍기",
+"💍 결혼식 하기"
+];
+
+const titles={
+1:"운명의 시작",
+2:"결혼 준비생",
+3:"웨딩 플래너",
+4:"행복한 신혼",
+5:"영원의 약속"
+};
+
+let exp=Number(localStorage.getItem("wExp"))||0;
+let level=Number(localStorage.getItem("wLevel"))||1;
+let checks=JSON.parse(localStorage.getItem("wChecks")||"[]");
+
+const qDiv=document.getElementById("quests");
+
+questNames.forEach((q,i)=>{
+ const d=document.createElement("div");
+ d.className="quest";
+ d.innerHTML='<label><input type="checkbox" id="q'+i+'"> '+q+' (+500)</label>';
+ qDiv.appendChild(d);
+ const box=d.querySelector("input");
+ box.checked=checks[i]||false;
+ box.addEventListener("change",()=>{
+   if(box.checked){
+      exp+=500;
+      while(exp>=1000 && level<5){
+        exp-=1000;
+        level++;
+        alert("✨ LEVEL UP!\\nLv."+(level-1)+" → Lv."+level);
+      }
+   }else{
+      exp-=500;
+      while(exp<0 && level>1){
+        level--;
+        exp+=1000;
+      }
+      if(exp<0) exp=0;
+   }
+   saveChecks();
+   update();
+ });
+});
+
+function saveChecks(){
+ checks=[];
+ document.querySelectorAll("#quests input").forEach(x=>checks.push(x.checked));
+ localStorage.setItem("wChecks",JSON.stringify(checks));
+}
+
+function update(){
+ if(level>5) level=5;
+ document.getElementById("title").innerText="⭐ Lv."+level+" "+titles[level];
+ document.getElementById("expText").innerText=exp+" / 1000 EXP";
+ document.getElementById("bar").style.width=(exp/1000*100)+"%";
+ localStorage.setItem("wExp",exp);
+ localStorage.setItem("wLevel",level);
+
+ if(level===5){
+   let all=true;
+   checks.forEach(v=>{if(!v) all=false;});
+   if(all){
+    setTimeout(()=>alert("🎉 축하합니다!\nLv.5 달성!\n보상 획득 : 💍 영원의 반지"),100);
+   }
+ }
+}
+
+function resetData(){
+ if(confirm("정말 초기화할까요?")){
+  localStorage.removeItem("wExp");
+  localStorage.removeItem("wLevel");
+  localStorage.removeItem("wChecks");
+  location.reload();
+ }
+}
+update();
+</script>
+</body>
+</html>
